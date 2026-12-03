@@ -9,7 +9,9 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "validate:festivals": "node scripts/validate-festivals.js",
+    "test": "node test_date_calculations.js"
   },
 
   "dependencies": {

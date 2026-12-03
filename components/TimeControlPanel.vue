@@ -76,7 +76,7 @@
 </template>
 
 <script setup lang="ts">
-import { now, setTime as setTimeOverride, resetTime as resetTimeOverride, isTimeOverridden, getOverrideDate } from '~/utils/time'
+import { now, setTime as setTimeOverride, resetTime as resetTimeOverride, isTimeOverridden, initTime } from '~/utils/time'
 
 const showTimePanel = ref(false)
 const inputDate = ref('')
@@ -91,13 +91,9 @@ const updateCurrentTime = () => {
 let timeUpdateInterval: NodeJS.Timeout | null = null
 
 onMounted(() => {
-  // 初始化日期输入框为当前覆盖日期或当前日期
-  const overrideDate = getOverrideDate()
-  if (overrideDate) {
-    inputDate.value = now().format('YYYY-MM-DD')
-  } else {
-    inputDate.value = now().format('YYYY-MM-DD')
-  }
+  // 从 localStorage 恢复模拟时间，并初始化日期输入框
+  initTime()
+  inputDate.value = now().format('YYYY-MM-DD')
   
   // 开始时间更新定时器
   timeUpdateInterval = setInterval(updateCurrentTime, 1000)

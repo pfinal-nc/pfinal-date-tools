@@ -1,17 +1,15 @@
 <template>
   <div class="min-h-screen bg-gradient-to-br from-blue-50 to-green-50 dark:from-gray-900 dark:to-gray-800">
     <!-- 导航栏 -->
-    <UNavbar class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700">
-      <template #left>
+    <nav class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700">
+      <div class="flex items-center justify-between px-4 py-3">
         <NuxtLink to="/" class="flex items-center space-x-3">
           <img src="~/assets/images/logo.png" alt="妙策" class="w-8 h-8 object-contain" />
           <h1 class="text-xl font-bold text-gray-900 dark:text-white">
             妙策
           </h1>
         </NuxtLink>
-      </template>
-      
-      <template #right>
+
         <div class="flex items-center space-x-3">
           <NuxtLink to="/">
             <UButton label="返回首页" color="gray" variant="outline" size="sm" />
@@ -20,8 +18,8 @@
             <UButton label="联系我们" color="blue" variant="outline" size="sm" />
           </NuxtLink>
         </div>
-      </template>
-    </UNavbar>
+      </div>
+    </nav>
 
     <!-- 主内容区 -->
     <UContainer class="py-8">

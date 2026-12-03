@@ -27,19 +27,11 @@ onMounted(() => {
   })
 })
 
-// 全局 SEO 配置
+// 全局 SEO 配置（标题模板；其余 meta 统一在 nuxt.config.ts 维护）
 useHead({
   titleTemplate: (titleChunk) => {
     return titleChunk ? `${titleChunk} - 妙策` : '妙策 - 节日营销日历'
   }
-})
-
-// 全局样式
-useSeoMeta({
-  robots: 'index, follow',
-  description: '妙策 - 专业的节日营销日历工具，提供电商、餐饮、美妆、教育行业的节日营销节点查询，实时倒计时提醒，可落地的营销方案。',
-  ogImage: '/og-image.png',
-  twitterCard: 'summary_large_image'
 })
 </script>
 

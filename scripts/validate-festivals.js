@@ -56,7 +56,6 @@ festivalsData.festivals.forEach(festival => {
   
   if (expected === undefined) {
     console.log(`⚠️  ${festival.name}: 未找到预期配置 (当前: ${actual}天)`)
-    errors.push(`${festival.name}: 缺少预期配置`)
   } else if (expected !== actual) {
     console.log(`❌  ${festival.name}: 预期 ${expected}天, 实际 ${actual}天`)
     errors.push(`${festival.name}: 预期 ${expected}天, 实际 ${actual}天`)

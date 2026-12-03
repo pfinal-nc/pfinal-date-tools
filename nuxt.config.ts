@@ -1,13 +1,14 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   // 开发工具
-  devtools: { enabled: true },
+  devtools: { enabled: process.env.NODE_ENV !== 'production' },
 
   // 模块
   modules: [
     '@nuxt/ui',
     '@nuxtjs/google-fonts',
-    '@nuxtjs/robots'
+    '@nuxtjs/robots',
+    '@nuxtjs/sitemap'
   ],
   
   // 应用配置
@@ -119,6 +120,12 @@ export default defineNuxtConfig({
     public: {
       siteUrl: 'https://miao.friday-go.icu'
     }
+  },
+
+  // 站点信息（供 sitemap / robots 使用）
+  site: {
+    url: 'https://miao.friday-go.icu',
+    name: '妙策'
   },
 
   // 静态站点生成

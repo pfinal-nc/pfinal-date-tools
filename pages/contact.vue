@@ -1,17 +1,15 @@
 <template>
   <div class="min-h-screen bg-gradient-to-br from-blue-50 to-green-50 dark:from-gray-900 dark:to-gray-800">
     <!-- 导航栏 -->
-    <UNavbar class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700">
-      <template #left>
+    <nav class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700">
+      <div class="flex items-center justify-between px-4 py-3">
         <NuxtLink to="/" class="flex items-center space-x-3">
           <img src="~/assets/images/logo.png" alt="妙策" class="w-8 h-8 object-contain" />
           <h1 class="text-xl font-bold text-gray-900 dark:text-white">
             妙策
           </h1>
         </NuxtLink>
-      </template>
-      
-      <template #right>
+
         <div class="flex items-center space-x-3">
           <NuxtLink to="/">
             <UButton label="返回首页" color="gray" variant="outline" size="sm" />
@@ -20,8 +18,8 @@
             <UButton label="关于我们" color="blue" variant="outline" size="sm" />
           </NuxtLink>
         </div>
-      </template>
-    </UNavbar>
+      </div>
+    </nav>
 
     <!-- 主内容区 -->
     <UContainer class="py-8">
@@ -50,53 +48,53 @@
 
             <form @submit.prevent="submitForm" class="space-y-6">
               <!-- 姓名 -->
-              <UFormGroup label="姓名" required>
+              <UFormField label="姓名" required>
                 <UInput
                   v-model="form.name"
                   placeholder="请输入您的姓名"
                   :ui="{ icon: 'i-heroicons-user' }"
                 />
-              </UFormGroup>
+              </UFormField>
 
               <!-- 邮箱 -->
-              <UFormGroup label="邮箱" required>
+              <UFormField label="邮箱" required>
                 <UInput
                   v-model="form.email"
                   type="email"
                   placeholder="请输入您的邮箱地址"
                   :ui="{ icon: 'i-heroicons-envelope' }"
                 />
-              </UFormGroup>
+              </UFormField>
 
               <!-- 主题 -->
-              <UFormGroup label="主题" required>
+              <UFormField label="主题" required>
                 <USelect
                   v-model="form.subject"
-                  :options="subjectOptions"
+                  :items="subjectOptions"
                   placeholder="请选择反馈主题"
                   :ui="{ icon: 'i-heroicons-tag' }"
                 />
-              </UFormGroup>
+              </UFormField>
 
               <!-- 行业 -->
-              <UFormGroup label="所属行业">
+              <UFormField label="所属行业">
                 <USelect
                   v-model="form.industry"
-                  :options="industryOptions"
+                  :items="industryOptions"
                   placeholder="请选择您的行业（可选）"
                   :ui="{ icon: 'i-heroicons-building-storefront' }"
                 />
-              </UFormGroup>
+              </UFormField>
 
               <!-- 消息内容 -->
-              <UFormGroup label="消息内容" required>
+              <UFormField label="消息内容" required>
                 <UTextarea
                   v-model="form.message"
                   placeholder="请详细描述您的问题或建议..."
                   :rows="6"
                   :ui="{ icon: 'i-heroicons-chat-bubble-left-right' }"
                 />
-              </UFormGroup>
+              </UFormField>
 
               <!-- 提交按钮 -->
               <div class="flex justify-end">
@@ -365,31 +363,21 @@ const isFormValid = computed(() => {
          form.value.message
 })
 
-// 提交表单
+// 提交表单：静态站点没有后端，直接调用本地邮件客户端
 const submitForm = async () => {
   if (!isFormValid.value) return
 
-  isSubmitting.value = true
+  const subjectLabel = subjectOptions.find(o => o.value === form.value.subject)?.label || form.value.subject
+  const industryLabel = industryOptions.find(o => o.value === form.value.industry)?.label || '未填写'
+  const body = [
+    `姓名：${form.value.name}`,
+    `邮箱：${form.value.email}`,
+    `主题：${subjectLabel}`,
+    `行业：${industryLabel}`,
+    '',
+    form.value.message
+  ].join('\n')
 
-  try {
-    // 模拟提交
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    
-    // 显示成功消息
-    alert('消息发送成功！我们会尽快回复您。')
-    
-    // 重置表单
-    form.value = {
-      name: '',
-      email: '',
-      subject: '',
-      industry: '',
-      message: ''
-    }
-  } catch (error) {
-    alert('发送失败，请稍后重试。')
-  } finally {
-    isSubmitting.value = false
-  }
+  window.location.href = `mailto:support@miao.friday-go.icu?subject=${encodeURIComponent(`【妙策反馈】${subjectLabel}`)}&body=${encodeURIComponent(body)}`
 }
 </script>

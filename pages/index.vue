@@ -1,22 +1,16 @@
 <template>
   <div class="min-h-screen bg-gradient-to-br from-blue-50 to-green-50 dark:from-gray-900 dark:to-gray-800">
     <!-- 导航栏 -->
-    <UNavbar class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700">
-      <template #left>
+    <nav class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700">
+      <div class="flex items-center px-4 py-3">
         <div class="flex items-center space-x-3">
           <img src="~/assets/images/logo.png" alt="妙策" class="w-8 h-8 object-contain" />
           <h1 class="text-xl font-bold text-gray-900 dark:text-white">
             妙策
           </h1>
         </div>
-      </template>
-      
-      <template #right>
-        <div class="flex items-center space-x-3">
-          <!-- 导出按钮已移除，现在在营销方案弹窗中 -->
-        </div>
-      </template>
-    </UNavbar>
+      </div>
+    </nav>
 
     <!-- 主内容区 -->
     <UContainer class="py-8">
@@ -130,8 +124,9 @@
             :key="festival.id"
             :festival="festival"
             :selected-industry="selectedIndustry"
+            :is-favorite="favoritesCache.includes(festival.id)"
             @show-plan="(festival: any) => showMarketingPlan(festival, index)"
-            @export="exportFestival"
+            @favorite-toggle="toggleFavorite"
           />
         </div>
       </div>
@@ -182,7 +177,7 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
 import { safeLocalStorage } from '~/utils/client'
-import { now } from '~/utils/time'
+import { now, refreshTime } from '~/utils/time'
 import TimeControlPanel from '~/components/TimeControlPanel.vue'
 
 // 类型定义
@@ -206,75 +201,6 @@ interface FestivalData {
   festivals: Festival[]
   industries: Industry[]
 }
-
-// SEO 配置
-useHead({
-  title: '妙策 - 2026节日营销日历 | 电商/餐饮/美妆/教育行业营销策划工具（双11/618/春节促销方案+倒计时提醒）',
-  meta: [
-    {
-      name: 'description',
-      content: '妙策是专业的节日营销日历工具，提供电商、餐饮、美妆、教育行业的节日营销节点查询，实时倒计时提醒，可落地的营销方案。支持双11、618、春节等30+节日营销策划，包含促销活动策划、营销推广方案、节日营销策略。节日营销日历,电商节日节点表,双11筹备时间表,母亲节餐饮促销方案,美妆节日营销,教育机构招生,营销策划工具。'
-    },
-    {
-      name: 'keywords',
-      content: '节日营销日历,电商节日节点表,双11筹备时间表,母亲节餐饮促销方案,美妆节日营销,教育机构招生,营销策划工具,节日倒计时,营销方案,节日促销活动,营销推广方案,节日营销策略,电商促销策划,餐饮营销策划,美妆营销策划,教育营销策划,双11营销方案,618促销活动,春节营销策划,情人节营销方案,母亲节促销活动,父亲节营销策划,教师节营销方案,国庆节促销活动,中秋节营销策划,圣诞节营销方案,元旦营销策划,春节营销推广,节日营销工具,营销日历2026,电商营销日历,餐饮营销日历,美妆营销日历,教育营销日历,节日营销节点,营销时间节点,促销时间表,营销策划模板,节日营销案例,营销推广技巧,电商促销技巧,餐饮营销技巧,美妆营销技巧,教育营销技巧'
-    },
-    {
-      property: 'og:title',
-      content: '妙策 - 2026节日营销日历 | 电商/餐饮/美妆/教育行业营销策划工具'
-    },
-    {
-      property: 'og:description',
-      content: '专业的节日营销日历工具，提供电商、餐饮、美妆、教育行业的节日营销节点查询，实时倒计时提醒，可落地的营销方案。支持双11、618、春节等30+节日营销策划，包含促销活动策划、营销推广方案、节日营销策略。'
-    },
-    {
-      property: 'og:type',
-      content: 'website'
-    },
-    {
-      property: 'og:url',
-      content: 'https://miao.friday-go.icu'
-    },
-    {
-      property: 'og:image',
-      content: 'https://miao.friday-go.icu/logo.png'
-    },
-    {
-      property: 'og:image:width',
-      content: '1200'
-    },
-    {
-      property: 'og:image:height',
-      content: '630'
-    },
-    {
-      property: 'og:image:alt',
-      content: '妙策节日营销日历工具'
-    },
-    {
-      name: 'twitter:card',
-      content: 'summary_large_image'
-    },
-    {
-      name: 'twitter:title',
-      content: '妙策 - 2026节日营销日历 | 专业营销策划工具'
-    },
-    {
-      name: 'twitter:description',
-      content: '专业的节日营销日历工具，提供电商、餐饮、美妆、教育行业的节日营销节点查询，实时倒计时提醒，可落地的营销方案。'
-    },
-    {
-      name: 'twitter:image',
-      content: 'https://miao.friday-go.icu/logo.png'
-    }
-  ],
-  link: [
-    {
-      rel: 'canonical',
-      href: 'https://miao.friday-go.icu'
-    }
-  ]
-})
 
 // 响应式数据
 const selectedIndustry = ref('all')
@@ -303,15 +229,19 @@ const industries = computed(() => markRaw(festivalDataRef.value?.industries || [
 // 缓存收藏数据，避免重复解析
 const favoritesCache = ref<number[]>([])
 
-// 更新收藏缓存
-const updateFavoritesCache = () => {
-  favoritesCache.value = JSON.parse(safeLocalStorage.getItem('festivalFavorites') || '[]')
+// 读取收藏，损坏时按空数组处理
+const readFavorites = (): number[] => {
+  try {
+    return JSON.parse(safeLocalStorage.getItem('festivalFavorites') || '[]')
+  } catch {
+    return []
+  }
 }
 
-// 初始化时更新缓存
-onMounted(() => {
-  updateFavoritesCache()
-})
+// 更新收藏缓存
+const updateFavoritesCache = () => {
+  favoritesCache.value = readFavorites()
+}
 
 const filteredFestivals = computed(() => {
   let filtered = festivals.value
@@ -328,8 +258,8 @@ const filteredFestivals = computed(() => {
     filtered = filtered.filter(festival => favoritesCache.value.includes(festival.id))
   }
 
-  // 按日期排序，已过的节日放到最后
-  const sorted = filtered.sort((a, b) => {
+  // 按日期排序，已过的节日放到最后（复制后再排序，避免修改源数据）
+  const sorted = [...filtered].sort((a, b) => {
     const today = now()
     const dateA = dayjs(a.date)
     const dateB = dayjs(b.date)
@@ -391,39 +321,32 @@ const showMarketingPlan = (festival: any, index?: number) => {
 }
 
 const addToFavorites = (festival: any) => {
-  const favorites = JSON.parse(safeLocalStorage.getItem('festivalFavorites') || '[]')
+  const favorites = readFavorites()
   if (!favorites.includes(festival.id)) {
     favorites.push(festival.id)
     safeLocalStorage.setItem('festivalFavorites', JSON.stringify(favorites))
-    // 同步更新缓存
-    updateFavoritesCache()
+    favoritesCache.value = favorites
   }
 }
 
-const exportFestival = (festival: any) => {
-  // 单个节日导出功能
-  console.log('导出节日:', festival.name)
+const toggleFavorite = (festival: any) => {
+  const favorites = readFavorites()
+  const index = favorites.indexOf(festival.id)
+  if (index > -1) {
+    favorites.splice(index, 1)
+  } else {
+    favorites.push(festival.id)
+  }
+  safeLocalStorage.setItem('festivalFavorites', JSON.stringify(favorites))
+  favoritesCache.value = favorites
 }
 
-
-
-
-
-// 自动刷新倒计时（每小时）
+// 每小时刷新倒计时
 let refreshTimer: NodeJS.Timeout
 
 onMounted(() => {
   updateFavoritesCache()
-  
-  // 每小时刷新倒计时
-  refreshTimer = setInterval(() => {
-    // 触发响应式更新，强制重新计算倒计时
-    nextTick(() => {
-      // 通过更新一个响应式变量来触发重新渲染
-      const now = Date.now()
-      // 这里可以添加任何响应式更新逻辑
-    })
-  }, 3600000) // 每小时刷新一次 (3600000ms = 1小时)
+  refreshTimer = setInterval(refreshTime, 3600000) // 每小时刷新一次 (3600000ms = 1小时)
 })
 
 onUnmounted(() => {

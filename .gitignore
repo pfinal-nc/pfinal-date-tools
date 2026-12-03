@@ -6,6 +6,7 @@
 # END Ruler Generated Files
 node_modules/
 .nuxt/
+.output/
 .vscode/
 .env
 .env.*

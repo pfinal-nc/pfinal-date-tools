@@ -101,32 +101,20 @@
     </div>
 
     <template #footer>
-      <div class="flex justify-between items-center">
-        <UButton
-          label="查看营销方案"
-          color="green"
-          variant="solid"
-          size="sm"
-          @click="showMarketingPlan"
-          class="flex-1 touch-target view-plan-btn"
-        />
-        <UButton
-          v-if="hasExportPermission"
-          label="导出"
-          color="orange"
-          variant="outline"
-          size="sm"
-          @click="exportFestival"
-          class="ml-2 touch-target"
-        />
-      </div>
+      <UButton
+        label="查看营销方案"
+        color="green"
+        variant="solid"
+        size="sm"
+        @click="showMarketingPlan"
+        class="flex-1 touch-target view-plan-btn"
+      />
     </template>
   </UCard>
 </template>
 
 <script setup lang="ts">
 import dayjs from 'dayjs'
-import { safeLocalStorage } from '~/utils/client'
 import { now } from '~/utils/time'
 
 interface Festival {
@@ -142,17 +130,15 @@ interface Festival {
 interface Props {
   festival: Festival
   selectedIndustry: string
+  isFavorite: boolean
 }
 
 const props = defineProps<Props>()
 
 const emit = defineEmits<{
   showPlan: [festival: Festival]
-  export: [festival: Festival]
+  favoriteToggle: [festival: Festival]
 }>()
-
-// 响应式数据
-const isFavorite = ref(false)
 
 // 计算属性
 const daysToFestival = computed(() => {
@@ -165,11 +151,6 @@ const daysToPreparation = computed(() => {
   const today = now()
   const preparationDate = dayjs(props.festival.date).subtract(props.festival.preparationDays, 'day')
   return preparationDate.diff(today, 'day')
-})
-
-const hasExportPermission = computed(() => {
-  // 检查是否有导出权限（付费用户）
-  return safeLocalStorage.getItem('exportPermission') === 'true'
 })
 
 const isExpired = computed(() => {
@@ -210,36 +191,12 @@ const getIndustryName = (industryId: string) => {
 }
 
 const toggleFavorite = () => {
-  isFavorite.value = !isFavorite.value
-  
-  // 保存到 localStorage
-  const favorites = JSON.parse(safeLocalStorage.getItem('festivalFavorites') || '[]')
-  if (isFavorite.value) {
-    if (!favorites.includes(props.festival.id)) {
-      favorites.push(props.festival.id)
-    }
-  } else {
-    const index = favorites.indexOf(props.festival.id)
-    if (index > -1) {
-      favorites.splice(index, 1)
-    }
-  }
-  safeLocalStorage.setItem('festivalFavorites', JSON.stringify(favorites))
+  emit('favoriteToggle', props.festival)
 }
 
 const showMarketingPlan = () => {
   emit('showPlan', props.festival)
 }
-
-const exportFestival = () => {
-  emit('export', props.festival)
-}
-
-// 初始化收藏状态
-onMounted(() => {
-  const favorites = JSON.parse(safeLocalStorage.getItem('festivalFavorites') || '[]')
-  isFavorite.value = favorites.includes(props.festival.id)
-})
 </script>
 
 <style scoped>
