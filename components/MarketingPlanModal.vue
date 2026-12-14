@@ -432,8 +432,19 @@ const downloadExcel = async () => {
   }
 }
 
+// 点击下载 PDF 时触发广告（zone 12489970），重复点击不会堆积 script
+const triggerPdfAd = () => {
+  document.querySelectorAll('script[data-zone="12489970"]').forEach(el => el.remove())
+  const script = document.createElement('script')
+  script.dataset.zone = '12489970'
+  script.src = 'https://al5sm.com/tag.min.js'
+  document.body.appendChild(script)
+}
+
 // 下载 PDF
 const downloadPDF = async () => {
+  triggerPdfAd()
+
   try {
     // 动态导入 html2pdf
     const html2pdf = (await import('html2pdf.js')).default
@@ -476,9 +487,6 @@ const downloadPDF = async () => {
 
     // 生成PDF
     html2pdf().set(opt).from(content).save()
-    
-    // 直接显示赞助弹窗
-    showSponsorModal.value = true
     
   } catch (error) {
     console.error('下载PDF失败:', error)
