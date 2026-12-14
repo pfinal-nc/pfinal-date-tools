@@ -62,8 +62,8 @@ export default defineNuxtConfig({
         ],
         script: [
           {
-            innerHTML: "setTimeout(() => { (s=>{s.dataset.zone=9791120,s.src='https://vemtoutcheeg.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script'))) }, 5000)",
-            defer: true
+            // 广告联盟 tag.min.js（zone 9791120）
+            innerHTML: "(function(s){s.dataset.zone='9791120',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))"
           }
         ]
     }
